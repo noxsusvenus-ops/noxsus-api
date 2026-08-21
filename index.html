@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoShopify | CC Checker</title>
+  <meta name="description" content="AutoShopify CC Checker — high-speed Shopify gate credit card checker with live/dead/error results." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+  <div class="bg-blob blob-3"></div>
+
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">
+        <span class="logo-icon">&#9889;</span>
+        <span class="logo-text">Auto<span class="logo-accent">Shopify</span></span>
+        <span class="logo-badge">v2.4</span>
+      </div>
+    </div>
+    <div class="header-center">
+      <div class="gate-selector" id="gateSelector">
+        <span class="gate-dot"></span>
+        <span class="gate-label">Gate:</span>
+        <select id="gateSelect" class="gate-select">
+          <option value="shopify">Shopify Auth</option>
+          <option value="braintree">Braintree</option>
+          <option value="stripe">Stripe Radar</option>
+          <option value="paypal">PayPal</option>
+          <option value="adyen">Adyen</option>
+        </select>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="status-pill" id="statusPill">
+        <span class="status-dot idle" id="statusDot"></span>
+        <span class="status-text" id="statusText">IDLE</span>
+      </div>
+      <div class="proxy-toggle" id="proxyToggle" title="Toggle Proxy">
+        <span class="proxy-icon">&#128737;</span>
+        <span class="proxy-label" id="proxyLabel">DIRECT</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div class="stat-value" id="totalCount">0</div>
+      <div class="stat-label">TOTAL</div>
+    </div>
+    <div class="stat-card live">
+      <div class="stat-value live-val" id="liveCount">0</div>
+      <div class="stat-label">LIVE &#10003;</div>
+    </div>
+    <div class="stat-card dead">
+      <div class="stat-value dead-val" id="deadCount">0</div>
+      <div class="stat-label">DEAD &#10007;</div>
+    </div>
+    <div class="stat-card unknown">
+      <div class="stat-value unknown-val" id="unknownCount">0</div>
+      <div class="stat-label">UNKNOWN</div>
+    </div>
+    <div class="stat-card cpm-card">
+      <div class="stat-value cpm-val" id="cpmCount">0</div>
+      <div class="stat-label">CPM</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="elapsedTime">00:00</div>
+      <div class="stat-label">ELAPSED</div>
+    </div>
+  </div>
+
+  <main class="main">
+    <section class="panel input-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span class="panel-icon">&#128179;</span>
+          Card List
+        </div>
+        <div class="panel-actions">
+          <button class="icon-btn" id="pasteBtn" title="Paste from clipboard">&#128203;</button>
+          <button class="icon-btn" id="clearInputBtn" title="Clear">&#128465;</button>
+          <span class="card-counter" id="cardCounter">0 cards</span>
+        </div>
+      </div>
+      <div class="panel-body">
+        <textarea
+          id="cardInput"
+          class="card-textarea"
+          placeholder="Paste cards here...
+
+Formats supported:
+4111111111111111|12|2026|123
+4111111111111111|1226|123
+4111111111111111:12:2026:123"
+          spellcheck="false"
+        ></textarea>
+      </div>
+      <div class="panel-footer">
+        <div class="settings-grid">
+          <div class="setting-item">
+            <label class="setting-label">Threads</label>
+            <div class="setting-control">
+              <input type="range" id="threadSlider" min="1" max="20" value="5" class="slider" />
+              <span class="setting-value" id="threadVal">5</span>
+            </div>
+          </div>
+          <div class="setting-item">
+            <label class="setting-label">Timeout (s)</label>
+            <div class="setting-control">
+              <input type="range" id="timeoutSlider" min="5" max="60" value="15" class="slider" />
+              <span class="setting-value" id="timeoutVal">15</span>
+            </div>
+          </div>
+          <div class="setting-item">
+            <label class="setting-label">Delay (ms)</label>
+            <div class="setting-control">
+              <input type="range" id="delaySlider" min="0" max="2000" step="100" value="200" class="slider" />
+              <span class="setting-value" id="delayVal">200</span>
+            </div>
+          </div>
+          <div class="setting-item">
+            <label class="setting-label">Retry</label>
+            <div class="setting-control">
+              <input type="range" id="retrySlider" min="0" max="5" value="1" class="slider" />
+              <span class="setting-value" id="retryVal">1</span>
+            </div>
+          </div>
+        </div>
+        <div class="proxy-section">
+          <div class="proxy-header">
+            <span class="proxy-section-label">Proxies</span>
+            <span class="proxy-count" id="proxyCount">0 loaded</span>
+          </div>
+          <textarea id="proxyInput" class="proxy-textarea" placeholder="ip:port:user:pass or ip:port
+One per line..." spellcheck="false"></textarea>
+        </div>
+        <div class="control-buttons">
+          <button class="btn btn-start" id="startBtn">
+            <span class="btn-icon">&#9654;</span> START
+          </button>
+          <button class="btn btn-pause" id="pauseBtn" disabled>
+            <span class="btn-icon">&#9208;</span> PAUSE
+          </button>
+          <button class="btn btn-stop" id="stopBtn" disabled>
+            <span class="btn-icon">&#9632;</span> STOP
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel results-panel">
+      <div class="panel-header">
+        <div class="panel-tabs">
+          <button class="tab active" id="tabAll" data-tab="all">All</button>
+          <button class="tab" id="tabLive" data-tab="live">Live <span class="tab-badge live-badge" id="liveBadge">0</span></button>
+          <button class="tab" id="tabDead" data-tab="dead">Dead <span class="tab-badge dead-badge" id="deadBadge">0</span></button>
+          <button class="tab" id="tabUnknown" data-tab="unknown">Unknown <span class="tab-badge unknown-badge" id="unknownBadge">0</span></button>
+        </div>
+        <div class="panel-actions">
+          <button class="icon-btn" id="copyLiveBtn" title="Copy Live">&#128228; Live</button>
+          <button class="icon-btn" id="clearResultsBtn" title="Clear results">&#128465;</button>
+          <button class="icon-btn" id="exportBtn" title="Export results">&#128190;</button>
+        </div>
+      </div>
+      <div class="panel-body results-body" id="resultsBody">
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">&#9889;</div>
+          <div class="empty-title">Ready to Check</div>
+          <div class="empty-sub">Paste your cards and hit START</div>
+        </div>
+        <div class="results-list" id="resultsList"></div>
+      </div>
+      <div class="progress-container">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+        <div class="progress-label">
+          <span id="progressText">0 / 0</span>
+          <span id="progressPct">0%</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
